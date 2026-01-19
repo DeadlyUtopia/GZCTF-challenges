@@ -1,0 +1,23 @@
+FROM php:7.4-fpm
+
+RUN apt-get update && apt-get install -y nginx && rm -rf /var/lib/apt/lists/*
+
+RUN echo "disable_functions =" > /usr/local/etc/php/conf.d/99-custom.ini && \
+    echo "open_basedir =" >> /usr/local/etc/php/conf.d/99-custom.ini && \
+    echo "safe_mode = Off" >> /usr/local/etc/php/conf.d/99-custom.ini
+
+COPY nginx.conf /etc/nginx/sites-available/default
+RUN ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
+
+RUN sed -i 's/daemon on;/daemon off;/' /etc/nginx/nginx.conf
+
+COPY www/html /var/www/html
+
+RUN chown -R www-data:www-data /var/www/html
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+EXPOSE 80
+
+ENTRYPOINT ["/entrypoint.sh"]
